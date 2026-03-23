@@ -1,0 +1,24 @@
+spin_manifest_version = 2
+
+[application]
+name = "datastream-to-loki"
+version = "1.0.0"
+description = "Datastream to Loki ingest"
+authors = ["Christian Ehrig <cehrig@akamai.com>"]
+
+[[trigger.http]]
+component = "loki"
+route = "/..."
+
+[variables]
+loki_host = { required = true }
+loki_path = { default = "/loki/api/v1/push" }
+loki_url = { default = "" }
+
+[component.loki]
+source = "target/wasm32-wasip1/release/datastream_to_loki.wasm"
+allowed_outbound_hosts = [ "{{ loki_host }}" ]
+[component.loki.build]
+command = "cargo build --target wasm32-wasip1 --release"
+[component.loki.variables]
+loki_url = "{{ loki_host}}{{ loki_path }}"
